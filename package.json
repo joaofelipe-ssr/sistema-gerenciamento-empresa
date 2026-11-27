@@ -1,0 +1,39 @@
+{
+  "name": "praticas-fase-4",
+  "version": "1.0.0",
+  "description": "Este projeto foi desenvolvido em TypeScript com o objetivo de aprender e praticar os principais conceitos da Programação Orientada a Objetos (POO). Durante o projeto, serão realizadas diferentes atividades envolvendo classes, objetos, atributos, métodos, encapsulamento, herança, abstração e polimorfismo. Ao final, será desenvolvido um projeto completo para aplicar, de forma prática, todos os conhecimentos adquiridos durante os estudos.",
+  "keywords": [
+    "TypeScript",
+    "Programação",
+    "Orientada",
+    "a",
+    "Objetos",
+    "POO",
+    "Classes",
+    "Objetos",
+    "Atributos",
+    "Métodos",
+    "Encapsulamento",
+    "Herança",
+    "Polimorfismo",
+    "Abstração",
+    "Interfaces",
+    "Construtores",
+    "Exercícios",
+    "Práticos",
+    "Projeto",
+    "Final"
+  ],
+  "license": "ISC",
+  "author": "João Felipe",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "sucrase": "^3.35.1",
+    "typescript": "^7.0.2"
+  }
+}
