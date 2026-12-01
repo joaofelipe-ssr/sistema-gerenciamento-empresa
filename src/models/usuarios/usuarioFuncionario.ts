@@ -1,31 +1,10 @@
-import { Autenticavel } from "../../interfaces/autenticavel";
+import { UsuarioBase } from "./usuarioBase";
 
-class UsuarioFuncionario implements Autenticavel {
-
-    //ATRIBUTOS
-    private senha: string;
-    private logado: boolean = false;
+class UsuarioFuncionario extends UsuarioBase {
 
     //CONSTRUTOR
-    constructor(public nome: string, public email: string, senhaInicial: string) {
-        this.senha = senhaInicial;
-    }
-
-    //IMPLEMNETAÇÃO DAS ASSINATURAS DA INTERFACE AUTENTICAVEL
-    login(email: string, senha: string): boolean {
-        if (this.email === email && this.senha === senha) {
-            this.logado = true;
-            return true;
-        }
-        return false;
-    }
-
-    logout(): void {
-        this.logado = false;
-    }
-
-    isLogado(): boolean {
-        return this.logado;
+    constructor(nome: string, email: string, senha: string) {
+        super(nome, email, senha);
     }
 }
 
