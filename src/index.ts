@@ -9,9 +9,18 @@ import { UsuarioFuncionario } from './models/usuarios/usuarioFuncionario';
 import { AutenticacaoService } from './services/autenticacaoService';
 import { VendaService } from './services/vendaService';
 
+function testarRegra(descricao: string, acao: () => void) {
+    try {
+        acao();
+        console.error(`[FALHOU] ${descricao} -> Deveria ter impedido, mas permitiu!`);
+    } catch (err: any) {
+        console.log(`[PASSOU] ${descricao} -> Bloqueado corretamente: "${err.message}"`);
+    }
+}
+
 function executarSistema() {
     try {
-        console.log("=== INICIALIZANDO SISTEMA DE GERENCIAMENTO DE EMPRESA ===\n");
+        console.log("=== 1. FLUXO NORMAL DO SISTEMA ===\n");
 
         // CRIANDO EMPRESA E SERVIÇOS
         const empresa = new Empresa();
@@ -23,7 +32,6 @@ function executarSistema() {
         const gerente1 = new Gerente("Naiara", 25000);
         const desenvolvedor1 = new Desenvolvedor("Luiz Fernando", 12000);
 
-        // CADASTRANDO CLIENTES E FUNCIONÁRIOS NA EMPRESA E LISTANDO
         empresa.cadastrarCliente(cliente1);
         empresa.cadastrarFuncionario(gerente1);
         empresa.cadastrarFuncionario(desenvolvedor1);
@@ -38,51 +46,102 @@ function executarSistema() {
         empresa.cadastrarProduto(produto2);
         empresa.cadastrarProduto(produto3);
 
-        // CONSULTA, ADIÇÃO E REMOÇÃO MANUAL DE ESTOQUE
+        // MOVIMENTAÇÃO MANUAL DE ESTOQUE
         console.log("\n--- MOVIMENTAÇÃO E CONSULTA DE ESTOQUE ---");
         empresa.consultarEstoque("Notebook");
-        empresa.alterarEstoque("Notebook", 5);   // Adiciona 5 unidades (vai para 15)
-        empresa.alterarEstoque("Notebook", -2);  // Remove 2 unidades (vai para 13)
+        empresa.alterarEstoque("Notebook", 5);   // Vai para 15
+        empresa.alterarEstoque("Notebook", -2);  // Vai para 13
         empresa.consultarEstoque("Notebook");
 
-        // FLUXO DA VENDA
-        console.log("\n--- INICIANDO PROCESSO DE VENDA ---");
+        // VENDA VÁLIDA
+        console.log("\n--- INICIANDO PROCESSO DE VENDA VÁLIDA ---");
         const novaVenda = new Venda(cliente1, desenvolvedor1);
-        novaVenda.adicionarProduto(produto1, 1);
-        novaVenda.adicionarProduto(produto2, 2);
+        novaVenda.adicionarProduto(produto1, 1); // Notebook: 13 -> 12
+        novaVenda.adicionarProduto(produto2, 2); // Mouse: 50 -> 48
 
-        // FINALIZANDO E REGISTRANDO VENDA VIA SERVIÇO
         vendaService.executarVenda(novaVenda);
         empresa.listarVendas();
 
-        console.log("--- CONSULTA DE ESTOQUE PÓS-VENDA ---");
+        console.log("--- ESTOQUE PÓS-VENDA ---");
         empresa.consultarEstoque("Notebook");
         empresa.consultarEstoque("Mouse");
 
-        // AUTENTICAÇÃO E PERMISSÕES
-        console.log("\n--- TESTANDO AUTENTICAÇÃO E PERMISSÕES ---");
+        // =====================================================================
+        console.log("\n=== 2. BATERIA DE TESTES DE VALIDAÇÃO E CASOS EXTREMOS ===\n");
+
+        // Teste 1: Criar produto com preço negativo
+        testarRegra("Criar produto com preço negativo", () => {
+            new Produto("Monitor Defeituoso", -500, 5);
+        });
+
+        // Teste 2: Criar produto com estoque negativo
+        testarRegra("Criar produto com estoque negativo", () => {
+            new Produto("Cadeira Gamer", 1200, -3);
+        });
+
+        // Teste 3: Remover mais unidades do que existem
+        testarRegra("Remover mais unidades do que existem no estoque", () => {
+            produto3.removerEstoque(999); // Teclado só tem 30
+        });
+
+        // Teste 4: Finalizar venda sem itens
+        testarRegra("Finalizar venda sem itens", () => {
+            const vendaVazia = new Venda(cliente1, gerente1);
+            vendaService.executarVenda(vendaVazia);
+        });
+
+        // Teste 5: Finalizar a mesma venda duas vezes
+        testarRegra("Finalizar a mesma venda duas vezes", () => {
+            novaVenda.finalizarVenda();
+        });
+
+        // Teste 6: Adicionar produto depois de finalizar a venda
+        testarRegra("Adicionar produto depois de finalizar a venda", () => {
+            novaVenda.adicionarProduto(produto3, 1);
+        });
+
+        // Teste 7: Tentar finalizar venda sem estoque suficiente (somando itens repetidos)
+        testarRegra("Finalizar venda com itens repetidos que somados ultrapassam o estoque", () => {
+            const vendaEstoqueEstourado = new Venda(cliente1, desenvolvedor1);
+            // Notebook tem 12 unidades em estoque:
+            vendaEstoqueEstourado.adicionarProduto(produto1, 8); // passa na adição (8 <= 12)
+            vendaEstoqueEstourado.adicionarProduto(produto1, 6); // passa na adição individual (6 <= 12), mas soma 14!
+            vendaService.executarVenda(vendaEstoqueEstourado);   // deve barrar na finalização (14 > 12)
+        });
+
+        // Teste 8: Login com senha incorreta
         const adminUser = new Administrador("Admin Root", "adminempresa@gmail.com", "admin123");
         const funcUser = new UsuarioFuncionario("Operador", "operadorempresa@hotmail.com", "op123");
 
-        // LOGIN FUNCIONÁRIO
-        autenticacaoService.autenticar(funcUser, "operadorempresa@hotmail.com", "op123");
-
-        // TENTATIVA DE ACESSO A FUNÇÃO ADMINISTRATIVA
-        try {
-            console.log("Tentando cadastrar funcionário como Operador...");
-            autenticacaoService.validarPermissaoAdmin();
-        } catch (err: any) {
-            console.error(`Bloqueio confirmado: ${err.message}`);
+        const loginInvalido = autenticacaoService.autenticar(funcUser, "operadorempresa@hotmail.com", "senhaErrada");
+        if (!loginInvalido && !autenticacaoService.isAutenticado()) {
+            console.log(`[PASSOU] Fazer login com senha incorreta -> Negado corretamente.`);
+        } else {
+            console.error(`[FALHOU] Fazer login com senha incorreta -> Deveria ter negado!`);
         }
 
-        // TROCA PARA ADMIN
-        autenticacaoService.deslogar();
-        autenticacaoService.autenticar(adminUser, "adminempresa@gmail.com", "admin123");
-        autenticacaoService.validarPermissaoAdmin();
-        console.log("Acesso administrativo concedido com sucesso!");
+        // Teste 9: Funcionário tentar validar permissão de administrador
+        autenticacaoService.autenticar(funcUser, "operadorempresa@hotmail.com", "op123");
+        testarRegra("Funcionário tentar validar permissão de administrador", () => {
+            autenticacaoService.validarPermissaoAdmin();
+        });
+
+        // Teste 10: Administrador validar permissão administrativa (e proteção de troca de sessão)
+        // Nota: Nem chamamos deslogar() antes para testar também a regra de encerramento automático da sessão anterior!
+        const loginAdmin = autenticacaoService.autenticar(adminUser, "adminempresa@gmail.com", "admin123");
+        if (loginAdmin) {
+            autenticacaoService.validarPermissaoAdmin();
+            console.log(`[PASSOU] Administrador validar permissão administrativa -> Permitido com sucesso!`);
+        }
+
+        // Teste extra de segurança: Admin logado, outro usuário erra senha -> Admin não pode continuar logado
+        autenticacaoService.autenticar(funcUser, "operadorempresa@hotmail.com", "senhaErrada");
+        testarRegra("Tentativa de login falhada derruba sessão anterior do Admin", () => {
+            autenticacaoService.validarPermissaoAdmin();
+        });
 
     } catch (error: any) {
-        console.error(`Erro no fluxo do sistema: ${error.message}`);
+        console.error(`Erro inesperado no fluxo principal: ${error.message}`);
     }
 }
 
