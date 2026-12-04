@@ -30,20 +30,17 @@ class Venda {
     }
 
     adicionarProduto(produto: Produto, quantidade: number): void {
-        //já estiver finalizada `true`
         if (this.finalizada) {
             throw new Error("Não é possível adicionar produtos a uma venda já finalizada.");
         }
-        if (quantidade <= 0) {
-            throw new Error("A quantidade de produtos deve ser maior que zero.");
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            throw new Error("A quantidade de produtos deve ser um número inteiro maior que zero.");
         }
-        //estoque do produto menor que a quantidade solicitada
         if (produto.getEstoque() < quantidade) {
             throw new Error(`Estoque insuficiente do produto ${produto.nome}.`);
         }
 
         const item = new ItemVenda(produto, quantidade, produto.getPreco());
-        //adciona o item na lista de itens da venda
         this.itens.push(item);
         this.calcularTotal();
     }

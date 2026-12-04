@@ -9,11 +9,11 @@ class ItemVenda {
 
     //CONSTRUTOR
     constructor(produto: Produto, quantidade: number, precoUnitario: number) {
-        if (quantidade <= 0) {
-            throw new Error("A quantidade do item deve ser maior que zero.");
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            throw new Error("A quantidade do item deve ser um número inteiro maior que zero.");
         }
-        if (precoUnitario < 0) {
-            throw new Error("O preço unitário não pode ser negativo.");
+        if (!Number.isFinite(precoUnitario) || precoUnitario < 0) {
+            throw new Error("O preço unitário deve ser um número válido e não negativo.");
         }
 
         this.produto = produto;

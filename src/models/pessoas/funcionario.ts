@@ -9,8 +9,8 @@ abstract class Funcionario extends Pessoa {
     //CONSTRUTOR
     constructor(nome: string, salario: number, cargo: string) {
         super(nome);
-        if (salario <= 0) {
-            throw new Error("O salário do funcionário deve ser maior que zero.");
+        if (!Number.isFinite(salario) || salario <= 0) {
+            throw new Error("O salário do funcionário deve ser um número válido e maior que zero.");
         }
         this.salario = salario;
         this.cargo = cargo;
@@ -23,8 +23,8 @@ abstract class Funcionario extends Pessoa {
 
     //MÉTODOS
     reajustarSalario(novoSalario: number): void {
-        if (novoSalario <= 0) {
-            throw new Error("O novo salário deve ser maior que zero.");
+        if (!Number.isFinite(novoSalario) || novoSalario <= 0) {
+            throw new Error("O novo salário deve ser um número válido e maior que zero.");
         }
         this.salario = novoSalario;
     }

@@ -10,13 +10,12 @@ class Produto {
         if (!nome || nome.trim() === "") {
             throw new Error("O nome do produto não pode ser vazio.");
         }
-        if (preco < 0) {
-            throw new Error("O preço do produto não pode ser negativo.");
+        if (!Number.isFinite(preco) || preco < 0) {
+            throw new Error("O preço do produto deve ser um número válido e não negativo.");
         }
-        if (estoqueInicial < 0) {
-            throw new Error("O estoque inicial não pode ser negativo.");
+        if (!Number.isInteger(estoqueInicial) || estoqueInicial < 0) {
+            throw new Error("O estoque inicial deve ser um número inteiro não negativo.");
         }
-
         this.nome = nome;
         this.preco = preco;
         this.estoque = estoqueInicial;
@@ -33,22 +32,22 @@ class Produto {
 
     //MÉTODOS
     alterarPreco(novoPreco: number): void {
-        if (novoPreco < 0) {
-            throw new Error("O novo preço do produto não pode ser negativo.");
+        if (!Number.isFinite(novoPreco) || novoPreco < 0) {
+            throw new Error("O novo preço do produto deve ser um número válido e não negativo.");
         }
         this.preco = novoPreco;
     }
     
     adicionarEstoque(quantidade: number): void {
-        if (quantidade <= 0) {
-            throw new Error("A quantidade a ser adicionada deve ser positiva.");
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            throw new Error("A quantidade a ser adicionada deve ser um número inteiro positivo.");
         }
         this.estoque += quantidade;
     }
 
     removerEstoque(quantidade: number): void {
-        if (quantidade <= 0) {
-            throw new Error("A quantidade a ser removida deve ser positiva.");
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            throw new Error("A quantidade a ser removida deve ser um número inteiro positivo.");
         }
         if (quantidade > this.estoque) {
             throw new Error(`Estoque insuficiente para ${this.nome}. Solicitado: ${quantidade}, Disponível: ${this.estoque}`);
